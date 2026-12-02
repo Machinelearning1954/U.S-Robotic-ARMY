@@ -807,3 +807,25 @@ Verified by before/after captures at noon, dusk and night, plus new sweep checks
 exposure and threshold follow the sun and labels stay under the threshold. Sweep 51/51.
 
 **Method note going forward:** graphics changes are verified by capture, not by averages.
+
+## v2.06 — Atmospheric sky, real palms, decluttered labels (verified by capture)
+
+Chosen by looking at the v2.05 frames and fixing what read cheapest:
+
+- **Atmospheric sky.** The day sky was `scene.background` — one flat colour. The engine's
+  physically-based scattering model (Rayleigh + Mie) was bundled but never enabled. It is now the
+  day sky: deep blue overhead paling to the horizon, a sun disc, and sunrise/sunset colour that
+  comes from the sun's actual elevation. Cross-fades with the night dome and stars via a fade
+  uniform patched into the stock shader; output is scaled and clamped (the raw model is far
+  hotter than this pipeline's exposure — first capture came out nearly white). Off when the
+  grade is off, since it needs the filmic tone map.
+- **Palms.** The crown was a single 6-sided cone. It is now nine arching fronds, each a tapered
+  strip folded along its midrib — still one instanced geometry for all 380 palms. Trunks lean
+  individually; crowns vary in colour per instance.
+- **Labels.** Smaller (36→28 wide) with a near fade, so standing beside a landmark no longer
+  puts a banner across the screen.
+- **Neon halos and beacon columns** thin out by day. Each district beacon carried a 26 m
+  additive teal halo that read as a glow cloud hanging in the air at noon.
+
+Verified with captures at noon, dusk and night from the spawn point (other districts not yet
+inspected). Sweep 55/55, zero page errors, zero external requests.

@@ -102,9 +102,13 @@ ck('frame gate carries its remainder (accumulator, not reset)',
 await page.evaluate(()=>window.__paudc.setTod(0.5));
 ck('daylight stops the camera down and lifts bloom out of reach',await poll(()=>{const q=window.__paudc;const b=q.bloom();
   return q.st().exposure<1.1&&!!b&&b.threshold>2;},9000));
+// v2.06: the atmospheric sky is the day sky; neon halos go out by day; palms have frond crowns.
+ck('atmospheric sky up and neon halos out at noon',await poll(()=>{const s=window.__paudc.st();return s.skyOn===true&&s.haloOpacity<0.2;},9000));
+ck('palms planted with frond crowns',(await page.evaluate(()=>window.__paudc.st().palmN))>100&&/function palmCrownGeo/.test(src));
 await page.evaluate(()=>window.__paudc.setTod(0.9));
 ck('night keeps the neon look (exposure 1.22, bloom threshold 0.78)',await poll(()=>{const q=window.__paudc;const b=q.bloom();
   return Math.abs(q.st().exposure-1.22)<0.011&&!!b&&Math.abs(b.threshold-0.78)<0.01;},9000));
+ck('night hands the sky back to the dome, halos full',await poll(()=>{const s=window.__paudc.st();return s.skyOn===false&&s.haloOpacity>0.95;},9000));
 ck('place-name labels sit under the bloom threshold',await page.evaluate(()=>{const q=window.__paudc;
   return q.labelSprites.length>0&&q.labelSprites.every(s=>s.material.color.r<=0.5);}));
 ck('LOCKSTEP holds native resolution (pxr is lock-aware)',
