@@ -1275,3 +1275,13 @@ accountability pointed at the invitation doctrine. We trace driving, not drivers
 Verification: pad idles safely with no controller present; the call-in fires (proven via its
 own cooldown state, isolated from the speeding detector) and cannot spiral. Sweep 45/45,
 zero page errors, zero external requests.
+
+## Daily Missions (merged into the repo at v2.05)
+
+Published straight to the live artifact from another session on 2026-11-28 and merged back
+here so the repo and the live page stop diverging. Three original goals that reset at local
+midnight — earn 40 clout, earn 100 clout, make one move worth 30 — tracked off the existing
+clout system and saved under `paudc_missions`. Board on the `\` key or the MISS button.
+Rewards are paid through `cloutRaw()` so a reward never counts toward the next mission. The
+debug `setClout` handle now also uses `cloutRaw()` so tests set clout exactly instead of
+earning mission progress. No network calls, no outside IP, non-lethal.

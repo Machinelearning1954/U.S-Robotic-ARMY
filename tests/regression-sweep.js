@@ -154,6 +154,14 @@ for(let i=0;i<3;i++){
   ck('provenance frame '+(i+1)+' matches at its vantage',await poll(`window.__paudc.st().pvdStage>=${i+2}`,9000));}
 await page.evaluate(()=>{const q=window.__paudc;q.P.x=q.EYRIE.X;q.P.z=q.EYRIE.Z;q.P.v=0;q.setPvdT(9);});
 ck('provenance resolves restoratively at the Eyrie',await poll(()=>window.__paudc.st().pvdDone===true,9000));
+// DAILY MISSIONS (merged from the live artifact in v2.05): the board opens on the backslash
+// key, renders its three goals, and closes again.
+ck('daily missions board opens, renders goals, closes',await page.evaluate(()=>{
+  const b=document.getElementById('board'),rows=document.getElementById('bdrows');if(!b||!rows)return false;
+  window.dispatchEvent(new KeyboardEvent('keydown',{key:'\\'}));
+  const open=b.style.display==='block'&&rows.querySelectorAll('.bar').length===3;
+  window.dispatchEvent(new KeyboardEvent('keydown',{key:'\\'}));
+  return open&&b.style.display==='none';}));
 // v2.01: THE PAD DECK — no gamepad exists headlessly, so the deck must idle safely.
 ck('pad deck idles safely with no controller',await page.evaluate(()=>{const q=window.__paudc;
   return q.st().padOn===false&&q.st().padSeen===false;}));
