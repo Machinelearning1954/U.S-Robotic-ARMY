@@ -777,3 +777,33 @@ visible "not-AAA" tell, and the full r180 engine (v2.00) ships SMAAPass, which t
 bundle never had. Added SMAAPass before OutputPass on desktop tier (TIER>=1); low-end mobile
 keeps its render-scale budget for framerate. Cheap morphological pass, no exposure impact:
 noon luminance 175 (vs 181), sweep 48/48, still one self-contained file, zero external requests.
+
+## v2.05 — DAYLIGHT EXPOSURE (the fix that came from finally looking)
+
+Every graphics pass before this one was verified by state checks and a mean-luminance number.
+This time the frame was captured and *looked at* — and the noon frame was badly washed out:
+bloom flooding the top half of the screen, place-name labels smeared into white clouds, a
+building blown to pure white. The mean-luminance figure (169–183 across v1.82–v2.03) had been
+read as "healthy"; it was actually the signature of an overexposed image. Earlier claims that
+"exposure held" were measuring the wrong thing. The washout predates the engine swap.
+
+**Cause:** bloom and exposure were tuned for night neon and never followed the sun. At noon the
+sun runs ~3x with exposure pinned at 1.22 and a 0.78 bloom threshold, so every sunlit surface
+cleared the threshold and glowed.
+
+**Fixes, all in the day/night owner (`applySky`) so they track the cycle continuously:**
+- Bloom threshold climbs 0.78 (night) → 2.48 (noon): by day, lit surfaces can no longer bloom;
+  bloom returns to what it is for — neon, lamps, beacons after dark.
+- Exposure eases 1.22 → 1.02 by day (the blow-out was almost all bloom; stopping down further
+  crushed the ground to black — tuned by eye across captures).
+- Terrain albedo lifts up to 1.75x in daylight: the ground palette was painted for a night
+  harbour and read as a black hole beside sunlit buildings.
+- Place-name labels: tinted to half so an unlit near-white sprite no longer sits above the bloom
+  threshold (the *cause* behind the v1.61 distance-fade symptom fix), and eased to 45% opacity by
+  day. At night the nearest label is now crisp text instead of a white smear.
+
+Night lighting values are unchanged by construction (DARK=1 reproduces the old numbers).
+Verified by before/after captures at noon, dusk and night, plus new sweep checks that the
+exposure and threshold follow the sun and labels stay under the threshold. Sweep 51/51.
+
+**Method note going forward:** graphics changes are verified by capture, not by averages.

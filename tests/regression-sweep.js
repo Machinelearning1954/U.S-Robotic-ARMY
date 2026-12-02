@@ -97,6 +97,16 @@ ck('re-entrant LOCKSTEP cannot leak the forced grade',lk2.gB===false,JSON.string
 ck('panel cap queues under the lock, applies on exit',lk2.capIn===30&&lk2.capOut===60,JSON.stringify(lk2));
 ck('frame gate carries its remainder (accumulator, not reset)',
   /_capNext=\(t-_capNext>step\*2\)\?t\+step:_capNext\+step/.test(src));
+// v2.05: DAYLIGHT EXPOSURE — bloom and exposure must follow the sun. These guard against the
+// noon white-out (found by eye in a capture; a mean-luminance number had been hiding it).
+await page.evaluate(()=>window.__paudc.setTod(0.5));
+ck('daylight stops the camera down and lifts bloom out of reach',await poll(()=>{const q=window.__paudc;const b=q.bloom();
+  return q.st().exposure<1.1&&!!b&&b.threshold>2;},9000));
+await page.evaluate(()=>window.__paudc.setTod(0.9));
+ck('night keeps the neon look (exposure 1.22, bloom threshold 0.78)',await poll(()=>{const q=window.__paudc;const b=q.bloom();
+  return Math.abs(q.st().exposure-1.22)<0.011&&!!b&&Math.abs(b.threshold-0.78)<0.01;},9000));
+ck('place-name labels sit under the bloom threshold',await page.evaluate(()=>{const q=window.__paudc;
+  return q.labelSprites.length>0&&q.labelSprites.every(s=>s.material.color.r<=0.5);}));
 ck('LOCKSTEP holds native resolution (pxr is lock-aware)',
   /pxr=over\?Math\.min\(devicePixelRatio\*1\.6,3\.5\):hi\?Math\.min\(devicePixelRatio,2\.5\)/.test(src));
 
